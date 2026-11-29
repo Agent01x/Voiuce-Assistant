@@ -81,7 +81,10 @@ class MessageBubble(QWidget):
 class MainWindow(QWidget):
     BUBBLE_GAP = 5
     TASKBAR_GAP = 15
-
+    changeMode = Signal()
+    send_btn_clicked=Signal()
+    record_btn_clicked=Signal()
+    
     STYLE_SHEET = """
         QWidget#Card {
             background: #202028;
@@ -253,8 +256,8 @@ class MainWindow(QWidget):
             Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
         )
         self.setFixedSize(600, 85)
-        # 
-        
+        #
+
         screen = QApplication.primaryScreen()
         geometry = screen.geometry()
         bottom = self.workarea_bottom()
@@ -281,7 +284,6 @@ class MainWindow(QWidget):
         self.audio = []
         self.recording = False
 
-        
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setStyleSheet(self.STYLE_SHEET)
 
@@ -325,7 +327,7 @@ class MainWindow(QWidget):
         self.button.setIconSize(QSize(18, 18))
         self.button.setToolTip("ابدأ التسجيل")
         self.button.setFixedSize(40, 32)
-        self.button.clicked.connect(self.toggle_recording)
+        self.button.clicked.connect(self.record_btn_clicked.emit)
 
         self.exit_btn = QPushButton()
         self.exit_btn.setObjectName("ExitButton")
@@ -350,11 +352,14 @@ class MainWindow(QWidget):
         Wlayout.addWidget(self.check_sound)
         Wlayout.addWidget(self.button)
 
-        self.send_btn.clicked.connect(lambda x: self.send_message())
-        self.recorder.finished.connect(lambda r: self.input.setText(r))
+        self.send_btn.clicked.connect(lambda x: self.send_btn_clicked.emit())
+        # self.recorder.finished.connect(lambda r: self.(r))
         self.exit_btn.clicked.connect(lambda r: sys.exit(1))
 
     def send_message(self):
+        if self.recording:
+            self.toggle_recording()
+
         text = self.input.text().strip()
 
         if not text:
@@ -402,8 +407,11 @@ class MainWindow(QWidget):
     def on_app_state(self, state):
         if state != Qt.ApplicationState.ApplicationActive:
             self.bubble.hide()
-            self.raise_()
-            self.activateWindow()
+
+            self.changeMode.emit()
+            print(f"------------------Window emited changeMode----------")
+            # self.raise_()
+            # self.activateWindow()
 
     def apply_bubble_pos(self):
         if self.bubble.isVisible():
@@ -431,6 +439,7 @@ class MainWindow(QWidget):
         except Exception as e:
             print(f"[LISTEN_MODE] Error: {e}")
 
+# aaa
     def toggle_recording(self):
         if not self.recorder.recording:
             self.recorder.start()

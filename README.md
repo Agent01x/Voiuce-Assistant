@@ -86,7 +86,7 @@ source .venv/bin/activate
 ## Run التشغيل
 
 ```sh
-# You must add API key efore run to process you tasks! لازم تستخدم مفتاح API 
+# You must add API key before run to process you tasks! لازم تستخدم مفتاح API 
 # This app made for linux but it can work in windows! |  هذا التطبيق مصنوع لنظام لينكس , ربما يعمل على ويندوز!
 python main.py
 ```

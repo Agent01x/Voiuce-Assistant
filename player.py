@@ -5,6 +5,7 @@ class AudioPlayer:
             self.stream = None
 
         def play(self, audio_data,sr):
+            self.stop()
             self.stream = sd.RawOutputStream(samplerate=sr, channels=1, dtype="int16")
 
             self.stream.start()

@@ -2,7 +2,8 @@ import os
 import json
 from tools import registry
 import sys
-
+from piper import PiperVoice
+import numpy as np
 tools = registry.definitions()
 from dotenv import load_dotenv
 from groq import Groq
@@ -73,28 +74,11 @@ class Agent:
         try:
             model = os.path.join(os.path.dirname(__file__), Agent.TTS_MODEL)
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    "-m",
-                    "piper",
-                    "-m",
-                    model,
-                    "-f",
-                    "/tmp/agent-sounde.wav",
-                ],
-                input=text,
-                text=True,
-                capture_output=True,
-            )
-
-            if result.returncode != 0:
-                print("Piper error:")
-                print(result.stderr)
-                return
-
-            audio, sr = sf.read("/tmp/agent-sounde.wav", dtype="int16")
-            Agent.AudioPlay.play(audio, sr)
+            
+            v = PiperVoice.load(model)
+            for c in  v.synthesize(text):
+                audio =np.frombuffer(c.audio_int16_bytes,dtype=np.int16)
+                Agent.AudioPlay.play(audio,c.sample_rate)
         except Exception as ex:
             print(f"Speek failed {ex}")
 
