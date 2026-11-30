@@ -126,7 +126,7 @@ class App:
         Agent.STT_MODEL = self.config.stt
         Agent.TTS_MODEL = self.config.tts
         self.idle = IdleMode()
-        self.idle.activated.connect(self.startSoundMode)
+        self.idle.activated.connect(self.startChatMode)
 
         self.recorder = Voice.Recorder()
         self.Mode = AppMode(self.config.default_mode)
@@ -157,7 +157,7 @@ class App:
         self.window=None
         match self.Mode:
             case AppMode.CHAT:
-                self.startChatMode
+                self.startChatMode()
             case AppMode.SOUND:
                 self.startSoundMode()
             case AppMode.IDLE:
@@ -191,6 +191,7 @@ class App:
             self.window.record_btn_clicked.connect(self.toggle_recording)
             self.window.send_btn_clicked.connect(self.send_message)
             self.window.changeMode.connect(self.startIdleMode)
+            self.window.regenerate.connect(self.regenerate_message)
             self.window.show()
 
     def startIdleMode(self):
@@ -241,10 +242,21 @@ class App:
 
         if not text:
             return
-        self.window.bubble.hide()
+        self.window.hide_message()
         # timelib.sleep(1)
         print("sending...")
         self.window.input.clear()
+        self.last_user_message = text
+        worker = WorkerService(Agent.send, text=text)
+        worker.finished.connect(self.window.show_model_message)
+        self.show_show_message_worker = worker
+        self.show_show_message_worker.start()
+
+    def regenerate_message(self):
+        text = getattr(self, "last_user_message", None)
+        if not text:
+            return
+        self.window.hide_message()
         worker = WorkerService(Agent.send, text=text)
         worker.finished.connect(self.window.show_model_message)
         self.show_show_message_worker = worker

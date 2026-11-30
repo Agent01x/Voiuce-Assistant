@@ -2,7 +2,7 @@ import os
 import json
 from tools import registry
 import sys
-
+import torch
 import sys
 import sounddevice as sd
 import soundfile as sf
@@ -26,6 +26,8 @@ from dotenv import load_dotenv
 from groq import Groq
 import subprocess
 from openai import OpenAI
+
+from qwen_asr import Qwen3ASRModel
 
 model = Model("vosk-model-ar-mgb2-0.4")
 recognizer = KaldiRecognizer(model, 16000)
@@ -158,6 +160,7 @@ class Voice:
             self.listener = None
             self.listening = False
             self.audio_chunks = []
+           
 
         def start(self):
             self.listener = WorkerService(self.listen)
@@ -218,5 +221,3 @@ class Voice:
                 if text:
                     # print(text, flush=True)
                     self.talk.emit(text)
-
-
